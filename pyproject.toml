@@ -1,0 +1,20 @@
+[project]
+name = "controlm-incident-assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Damilola Iromini", email = "285506475+daironicdamilola7-cloud@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mistralai>=3.11.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+controlm-incident-assistant = "controlm_incident_assistant:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
