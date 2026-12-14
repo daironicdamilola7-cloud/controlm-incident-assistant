@@ -14,7 +14,7 @@ def parse_log(path):
             if "ABEND=" in line:
                 result["abend"] = line.split("ABEND=")[1].split()[0]
                 rc = None 
-                
+
             rc = None
             if "RC=" in line:
                 rc = line.split("RC=")[1].split()[0]
@@ -26,10 +26,10 @@ def parse_log(path):
 
     return result
 
-
-for log_file in sorted(Path("sample_logs").glob("*.txt")):
-    data = parse_log(log_file)
-    print(f"File: {log_file.name}")
-    for key, value in data.items():
-        print(f"  {key}: {value}")
-    print()
+if __name__ == "__main__":
+    for log_file in sorted(Path("sample_logs").glob("*.txt")):
+        data = parse_log(log_file)
+        print(f"File: {log_file.name}")
+        for key, value in data.items():
+            print(f"  {key}: {value}")
+        print()
