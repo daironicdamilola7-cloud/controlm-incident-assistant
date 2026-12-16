@@ -2,10 +2,12 @@ from ast import If
 from logging import fatal
 import os
 from pathlib import Path
+from urllib import response
 from dotenv import load_dotenv
 from mistralai.client import Mistral
 from parser import parse_log
-from known_errors import KNOWN_ERRORS 
+from known_errors import KNOWN_ERRORS
+import csv 
 
 
 load_dotenv()
@@ -34,11 +36,27 @@ If the verified reference is None, say the abend isn't in the reference table, a
     model="mistral-small-latest",
     messages=[{"role": "user", "content": prompt}],
     )
-    print(f"Diagnosis: {response.choices[0].message.content}")
+
+    return {
+            "file": log_path.name,
+            "job_name": facts["job_name"],
+            "abend": facts["abend"],
+            "return_code": facts["return_code"],
+            "failed_step": facts["failed_step"],
+            "diagnosis": response.choices[0].message.content,
+        }
 
 
+rows = []
 for log_file in sorted(Path("sample_logs").glob("*.txt")):
-    print(f"File: {log_file.name}")
-    diagnose(log_file)
-    print()
- 
+    print(f"Diagnosing {log_file.name}...")
+    row = diagnose(log_file)
+    rows.append(row)
+
+with open("results.csv", "w", newline="", encoding="utf-8-sig") as f:
+    writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(rows)
+
+print("Saved results.csv")
+
