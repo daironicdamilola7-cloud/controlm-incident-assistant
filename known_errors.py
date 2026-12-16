@@ -80,8 +80,34 @@ KNOWN_ERRORS = {
             "Escalate to the application team",
         ],
     },
-
-    }
+        "SD37": {
+        "meaning": "Out of space: the dataset's primary space allocation is full and no secondary space was specified, so it cannot extend.",
+        "common_causes": [
+            "SPACE= in the JCL has a primary amount but no secondary amount",
+            "More input data than usual, so the output outgrew the primary allocation",
+            "A loop in the program writing more records than expected",
+        ],
+        "operator_action": [
+            "Find the DDNAME and DSN that ran out of space (IEC031I message)",
+            "Check whether the output volume looks abnormal (possible loop); if so, escalate before rerunning",
+            "Add a secondary amount to SPACE= (or increase the primary) with approval, then restart from the failed step",
+        ],
+    },
+    "JCL ERROR": {
+        "meaning": "JCL error: the job was rejected or a step failed before the program ran, because the JCL itself was invalid or referenced something that doesn't exist. No program code was executed.",
+        "common_causes": [
+            "A dataset named on a DD statement does not exist or is not cataloged (IEF212I)",
+            "A syntax error or misspelled keyword in the JCL",
+            "A referenced program, procedure or library is missing",
+        ],
+        "operator_action": [
+            "Read the IEF messages in JESMSGLG/JESYSMSG to find the exact DD statement or line at fault",
+            "Check whether the missing dataset should have been created by an earlier job (a scheduling dependency in Control-M)",
+            "Don't rerun until the JCL or the missing dataset is fixed",
+            "Escalate to the application or scheduling team if the JCL needs changing",
+        ],
+    },
+} 
 
 
 

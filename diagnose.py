@@ -19,6 +19,8 @@ def diagnose(log_path):
     known = KNOWN_ERRORS.get(facts["abend"])
     if known is None and facts["return_code"] is not None:
         known = KNOWN_ERRORS.get("RC")
+    if known is None and "JCL" in (facts["status"] or ""):
+        known = KNOWN_ERRORS.get("JCL ERROR")
     raw_log = Path(log_path).read_text()
 
     prompt = f"""You are a z/OS and Control-M operations expert.
