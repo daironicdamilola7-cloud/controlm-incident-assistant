@@ -65,6 +65,23 @@ KNOWN_ERRORS = {
             "Once the reason is confirmed, rerun or restart the job only if the cancel wasn't intentional (e.g. not a deliberate stop for a bad run)",
         ],
     },
-}
+    "RC":   {  
+        "meaning": "A non-zero step return code (not an abend). 0 = success, 4 = warning, 8 = error, 12 = severe error, 16 = terminal error. The return code itself does not stop the job: COND= or IF/THEN logic in the JCL decides whether later steps run.",             
+        "common_causes": [
+            "The program's validation found missing or invalid input records",
+            "The expected input data was not available, or the program could not access it",
+            "A utility (sort, copy, delete, etc.) failed to complete successfully",
+        ],
+        "operator_action": [
+            "Check SYSOUT for the step's own error messages",
+            "Check whether this RC is normal for this job (some jobs routinely end with RC=04)",
+            "Don't rerun until the cause is known and fixed",
+            "Check the Control-M job definition to see which return codes are treated as OK",
+            "Escalate to the application team",
+        ],
+    },
+
+    }
+
 
 
