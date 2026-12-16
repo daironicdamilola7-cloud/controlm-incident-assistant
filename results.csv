@@ -1,77 +1,79 @@
 ﻿file,job_name,abend,return_code,failed_step,diagnosis
-logs_01_s0c7_data_exception.txt,PAYRL010,S0C7,,STEP020,"1) **What failed**: The job **PAYRL010** failed during **STEP020** (program **PAYCALC**) with an **S0C7 abend** (data exception).
+logs_01_s0c7_data_exception.txt,PAYRL010,S0C7,,STEP020,"1) What failed:
+The job PAYRL010 failed during step STEP020 (program PAYCALC) with an S0C7 abend (data exception).
 
-2) **Most likely cause**: The program **PAYCALC** tried to perform an operation on a **packed decimal field** that contained **invalid data** (e.g., uninitialized, corrupted, or mismatched with the record layout).
+2) The most likely cause:
+The program attempted to perform an operation on an invalid packed decimal field. This typically happens when the data being processed is corrupted, uninitialized, or doesn't match the expected format (e.g., a record layout mismatch).
 
-3) **Next action for the operator**:
-   - **Locate the bad record** (check the dump or SYSOUT for details).
-   - **Do not rerun the job** until the cause of the S0C7 is identified and fixed.
-   - **Escalate to the application owner or developer** for further investigation."
-logs_02_s806_unfound_module.txt,PAYRL011,S806,,STEP08,"1) **What failed**: The job `PAYRL011` failed during execution of step `STEP08` (program `PAYCALC`) with an abend code `S806`, which means the system could not find the load module `PAYCALC` that the program was trying to load.
+3) The next action for the operator:
+- Examine the dump or SYSOUT from STEP020 to locate the bad record causing the S0C7.
+- Do not rerun the job until the cause of the abend is identified and fixed.
+- Escalate the issue to the application owner or developer for further investigation."
+logs_02_s806_unfound_module.txt,PAYRL011,S806,,STEP08,"1) **What failed**: The job `PAYRL011` failed in step `STEP08` (program `PAYCALC`) with an abend `S806` (module not found). The system tried to load module `PAYCALC` but couldn't find it.
 
-2) **Most likely cause**: The load module `PAYCALC` is missing from the load library specified in the job's `STEPLIB` or `JOBLIB` DD statement, or the library contains an incorrect version of the module (e.g., wrong member name or not linked properly).
+2) **Most likely cause**: The load module `PAYCALC` is missing from the load library specified in the job's `STEPLIB` or `JOBLIB`, or the library was misspelled.
 
 3) **Next action for the operator**:
    - Verify the spelling of the load module name (`PAYCALC`) in the job's JCL.
-   - Check if the correct load library (containing `PAYCALC`) is included in the `STEPLIB` or `JOBLIB` DD statements.
-   - Confirm that the module has been properly deployed and linked into the target load library."
-logs_03_sb37_vol_space_exhausted.txt,PAYRL032,SB37,,STEP012,"1) **What failed**: The job `PAYRL032` failed in step `STEP012` (program `PAYCALC`) with an **SB37 abend**, indicating it ran out of space while writing to a dataset.
+   - Check that the correct load library containing `PAYCALC` is included in the `STEPLIB` or `JOBLIB` for `STEP08`.
+   - Ensure the module has been properly compiled, linked, and deployed to the load library."
+logs_03_sb37_vol_space_exhausted.txt,PAYRL032,SB37,,STEP012,"1) **What failed**: The job `PAYRL032` failed in step `STEP012` (program `PAYCALC`) with an **SB37 abend**, indicating it ran out of space while trying to write to a dataset.
 
-2) **Most likely cause**: The volume where the dataset was being written ran out of space, preventing the dataset from extending further. This is supported by the **B37-04** error code in the log and the verified reference.
+2) **Most likely cause**: The volume where the output dataset resides is full, preventing the job from extending the dataset (no secondary space available). This aligns with the **B37-04** reason code in the log, which confirms a space issue during execution.
 
 3) **Next action for the operator**:
    - Identify the exact **DDNAME** and **dataset name (DSN)** that ran out of space (check the JCL for `STEP012`).
-   - If the output volume appears full (possible loop), escalate to the application team before rerunning.
-   - Increase the **SPACE parameter** in the JCL (or add more volumes) for the affected dataset, then restart the job from `STEP012`."
-logs_04_sd37_primary_space_full.txt,PAYRL045,SD37,,STEP015,"1) **What failed**: The job **PAYRL045** failed during **STEP015** (program **PAYCALC**) with an **SD37 abend**.
+   - If the volume appears abnormal (e.g., unusually high usage), escalate to the application team before rerunning.
+   - Modify the JCL to increase the **SPACE parameter** (or add more volumes) and restart the job from `STEP012`."
+logs_04_sd37_primary_space_full.txt,PAYRL045,SD37,,STEP015,"1) **What failed**: The job **PAYRL045** failed in step **STEP015** (program **PAYCALC**) with an **SD37 abend**.
 
-2) **Most likely cause**: The log shows:
-   - **SD37 abend** (system completion code **D37**) with reason code **00000004**.
-   - The message **IEC031I D37-04** suggests a **data set allocation issue** (likely an output file named **OUTFILE** in STEP015).
-   - The **NO ACTIVE MODULE FOUND** message indicates the program couldn't locate a required module or file.
-
-   Based on the log alone (since no verified reference was provided), the most likely cause is a **missing or improperly allocated output file (OUTFILE)** for STEP015.
+2) **Most likely cause**: The output dataset (likely **OUTFILE**, referenced in the **IEC031I** message) ran out of space because its **JCL SPACE parameter** had a primary allocation but **no secondary allocation**, preventing it from extending when needed.
 
 3) **Next action for the operator**:
-   - Verify if **OUTFILE** (or the expected output dataset) exists and is properly allocated.
-   - Check if the file permissions or dataset attributes are correct.
-   - If the file is missing, restore it from backup or correct the allocation in the job.
-   - If the issue persists, contact the application team to confirm the expected file structure."
+   - Identify the **DDNAME** and **DSN** from the **IEC031I** message (here, **OUTFILE** is likely the culprit).
+   - Check if the output volume appears abnormal (e.g., possible data loop causing excessive writes).
+   - If no loop is found, **modify the JCL** to add a secondary space allocation (or increase the primary) with approval, then **restart the job from STEP015**."
 logs_05_s322_cpu_time_limit_exceeded.txt,PAYRL078,S322,,STEP015,"1) **What failed**: The job **PAYRL078** failed in step **STEP015** (program **PAYCALC**) with an **S322 abend**, meaning the CPU time limit was exceeded during execution.
 
-2) **Most likely cause**: The **TIME= parameter** in the JCL for **STEP015** (or possibly the job itself) was set too low for the workload, causing the step to terminate prematurely.
+2) **Most likely cause**: The **TIME= parameter** in the JCL for **STEP015** (or the job itself) was likely set too low for the actual runtime required by **PAYCALC**, causing the job to terminate prematurely.
 
 3) **Next action for the operator**:
-   - Check if **STEP015** was looping (e.g., excessive output, unusually high CPU usage compared to normal runs).
-   - If it was a genuine longer run (e.g., more data than usual), **increase the TIME= parameter** in the JCL (with approval) and rerun the job.
-   - If a loop is suspected, **do not rerun**—instead, escalate to the application team with the **PSW/dump** for analysis."
-logs_06_jcl_error_dataset_not_found.txt,PAYRL080,,,STEP010,"1) **What failed**: The job `PAYRL080` failed during the execution of `STEP010` (program `PAYEXTR`) due to a JCL error. The step was not executed, and the input dataset (`INFILE`) was not found.
+   - **Check if the step was looping** (e.g., repeated messages, unusually high CPU usage, or excessive output).
+   - If it was a **genuine longer run** (e.g., more data than usual), **increase the TIME= parameter** in the JCL (with approval) and rerun.
+   - If a **loop is suspected**, **do not rerun**—instead, **escalate to the application team** with the **dump (SYMPTOM DUMP OUTPUT)** for analysis."
+logs_06_jcl_error_dataset_not_found.txt,PAYRL080,,,STEP010,"1) **What failed**: The job **PAYRL080** failed during **STEP010** (program **PAYEXTR**) due to a **JCL ERROR**, specifically because a required input dataset (**INFILE**) was not found.
 
-2) **Most likely cause**: The JCL for `STEP010` references a dataset (`INFILE`) that does not exist in the system. This is indicated by the system messages `IEF212I` (dataset not found) and `IEF272I` (step not executed).
-
-3) **Next action for the operator**: Verify the JCL for `PAYRL080` to ensure the correct dataset name is specified for `INFILE` in `STEP010`. If the dataset is expected to exist, check if it was deleted or moved. If the dataset is missing due to a prior job failure, ensure the preceding job completes successfully before rerunning `PAYRL080`."
-logs_07_s222_operator_cancel.txt,PAYRL094,S222,,STEP015,"1) **What failed**: The job **PAYRL094** failed during execution of **STEP015 (PAYCALC)**, ending abnormally with **abend code S222**.
-
-2) **Most likely cause**: The operator issued a **CANCEL command** against the job (as confirmed by the log message *""IEE301I PAYRL094 CANCEL COMMAND ACCEPTED""*). This aligns with the verified reference, which states that **S222** typically indicates an operator-initiated cancellation during program execution.
+2) **Most likely cause**: The job failed because the input dataset referenced in the JCL for **STEP010** (program **PAYEXTR**) does not exist in the system. This is indicated by the system message **IEF212I**, which explicitly states:
+   *""PAYRL080 STEP010 INFILE - DATA SET NOT FOUND""*
 
 3) **Next action for the operator**:
-   - Verify the reason for cancellation by checking **JESMSGLG** and **SYSOUT** for additional clues.
-   - Confirm whether the cancellation was intentional (e.g., due to a missed SLA or performance issue) or unintended.
-   - If the cancellation was not deliberate, the job may be **restarted or rerun** after addressing the underlying issue."
+   - Verify if the missing dataset (**INFILE**) was supposed to be created by a prior job or process.
+   - Check if the dataset name in the JCL is correct (e.g., typos, missing qualifiers).
+   - If the dataset should exist, investigate why it is missing (e.g., job dependency failure, incorrect dataset name).
+   - If the dataset is no longer needed, correct the JCL to remove or replace the reference.
+   - Resubmit the job **PAYRL080** after resolving the dataset issue."
+logs_07_s222_operator_cancel.txt,PAYRL094,S222,,STEP015,"1) **What failed**: The job `PAYRL094` failed during execution of step `STEP015` (program `PAYCALC`), which abended with code `S222`.
+
+2) **Most likely cause**: The job was cancelled by the operator during execution, as indicated by the log message `IEE301I PAYRL094 CANCEL COMMAND ACCEPTED`. This aligns with the verified reference for `S222`, which states that the abend occurs when an operator cancels a job during execution.
+
+3) **Next action for the operator**:
+   - Check the JESMSGLG and SYSOUT logs to confirm the reason for cancellation.
+   - Verify the job’s start time (11:30:05), end time (11:30:45), and elapsed time (~40 seconds) to determine if it was stuck or looping.
+   - If the cancellation wasn’t intentional (e.g., not a deliberate stop for a bad run), rerun or restart the job after confirming the cause with the operator."
 logs_08_return_code.txt,PAYRL099,,08,STEP010,"1) **What failed:**
-   The job **PAYRL099** ended with a return code of **8** during **STEP010** (program **PAYVAL01**). The next step (**STEP015**) did not run because of the condition codes.
+   Step STEP010 of job PAYRL099 failed with a return code of 8 (RC=0008), which indicates an error condition. The next step (STEP015) did not run because the job's COND= or IF/THEN logic prevented it due to STEP010's return code.
 
 2) **Most likely cause:**
-   The program **PAYVAL01** likely encountered an error during validation, such as missing or invalid input records, or the expected input data was unavailable.
+   The most likely cause is that the program PAYVAL01 in STEP010 encountered an issue during validation, such as missing or invalid input records, or the expected input data was unavailable or inaccessible.
 
 3) **Next action for the operator:**
-   - Check the **SYSOUT** for **STEP010** to see the program’s own error messages.
-   - Verify if a return code of **8** is normal for this job (some jobs routinely end with RC=04).
-   - Do **not** rerun the job until the cause is known and fixed.
-   - Check the **Control-M job definition** to confirm which return codes are treated as acceptable.
-   - Escalate to the **application team** if the issue is unclear."
-logs_09_job_successful.txt,PAYRL100,,,,"1) **What failed**: Nothing failed. The job **PAYRL100** completed successfully.
+   - Check the SYSOUT for STEP010 to review the program's own error messages for more details.
+   - Verify whether RC=08 is a normal outcome for this job (some jobs routinely end with RC=04).
+   - Do not rerun the job until the cause is identified and resolved.
+   - Review the Control-M job definition to confirm which return codes are treated as ""OK.""
+   - Escalate to the application team if the issue is unclear or requires further investigation."
+logs_09_job_successful.txt,PAYRL100,,,,"1) **What failed**: Nothing failed. The job **PAYRL100** completed successfully with no abend or errors.
 
-2) **Most likely cause**: There is no abend or failure. The job ran to completion with a return code of 0 (RC=0000) for all steps, and the system message confirms ""MAXCC=00,"" indicating maximum condition code 0 (success).
+2) **Most likely cause**: Not applicable (no failure occurred).
 
-3) **Next action for the operator**: No action is required. The job completed normally, so no intervention is needed."
+3) **Next action for the operator**: No action is required. The job ran normally with return codes of **0000** for all steps, and the system message **IEF404I** confirms successful completion (**MAXCC=00**)."
