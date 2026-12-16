@@ -68,4 +68,3 @@ KNOWN_ERRORS = {
 }
 
 
-print(KNOWN_ERRORS["S0C7"]["operator_action"]) 
