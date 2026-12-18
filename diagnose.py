@@ -48,17 +48,17 @@ If the verified reference is None, say the abend isn't in the reference table, a
             "diagnosis": response.choices[0].message.content,
         }
 
+if __name__ == "__main__":
+    rows = []
+    for log_file in sorted(Path("sample_logs").glob("*.txt")):
+        print(f"Diagnosing {log_file.name}...")
+        row = diagnose(log_file)
+        rows.append(row)
 
-rows = []
-for log_file in sorted(Path("sample_logs").glob("*.txt")):
-    print(f"Diagnosing {log_file.name}...")
-    row = diagnose(log_file)
-    rows.append(row)
+    with open("results.csv", "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
 
-with open("results.csv", "w", newline="", encoding="utf-8-sig") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0].keys())
-    writer.writeheader()
-    writer.writerows(rows)
-
-print("Saved results.csv")
+    print("Saved results.csv")
 
