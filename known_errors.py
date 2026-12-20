@@ -142,7 +142,7 @@ KNOWN_ERRORS = {
             ],
             "operator_action": [
                 "Read ICH408I (user, dataset, access wanted vs allowed)",
-                "Request access from the security administrator if necessary",
+                "Request access from the security administrator; operators do not grant RACF access themselves",
                 "Never use another user's ID to get around it",
             ],
         },
