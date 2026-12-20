@@ -1,7 +1,7 @@
 
 # Control-M Incident Assistant
 
-One sentence: what it does and for whom.
+An AI assistant that reads z/OS batch job logs and tells operators what failed, why, and what to do next, built with Python, Mistral and Streamlit.
 
 **Live demo:** https://controlm-incident-assistant.streamlit.app
 
