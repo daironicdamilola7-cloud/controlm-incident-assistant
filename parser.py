@@ -1,5 +1,6 @@
 from pathlib import Path
-from pickle import NONE   # put this line at the very TOP of the file
+from pickle import NONE
+import re   # put this line at the very TOP of the file
 
 def parse_log(path):
     result = {"job_name": None, "status": None, "abend": None,
@@ -12,8 +13,9 @@ def parse_log(path):
             if line.startswith("STATUS"):
                 result["status"] = line.split(":")[1].strip()
             if "ABEND=" in line:
-                result["abend"] = line.split("ABEND=")[1].split()[0]
-                rc = None 
+                if result["abend"] is None:
+                    result["abend"] = line.split("ABEND=")[1].split()[0]
+                
 
             rc = None
             if "RC=" in line:
