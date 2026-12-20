@@ -71,6 +71,7 @@ KNOWN_ERRORS = {
             "The program's validation found missing or invalid input records",
             "The expected input data was not available, or the program could not access it",
             "A utility (sort, copy, delete, etc.) failed to complete successfully",
+            "A sort step ran out of work space or capacity (ICE046A): check the SORTWK allocations",
         ],
         "operator_action": [
             "Check SYSOUT for the step's own error messages",
@@ -107,7 +108,64 @@ KNOWN_ERRORS = {
             "Escalate to the application or scheduling team if the JCL needs changing",
         ],
     },
-} 
-
-
-
+    'S0C4': {
+            "meaning": "Protection exception: the program attempted to access storage that it is not authorized to access",
+            "common_causes": [
+                "Uninitialized pointer or variable",
+                "Subscript index out of range for an array or table",
+                "Wrong record layout or data structure mismatch",
+            ],
+            "operator_action": [
+                "Find the failing program and offset in the dump or SYSOUT",
+                "Don't rerun blindly until the cause is found and fixed",
+                "Escalate to the application owner or developer for further investigation",
+            ],
+        },
+        "S013": {
+            "meaning": "Open error: the file's attributes conflict with the program's (-20 = block size not a multiple of LRECL, -18 = PDS member not found)",
+            "common_causes": [
+                "LRECL/RECFM/BLKSIZE mismatch between the program and the dataset",
+                "Wrong dataset named on the DD statement",
+                "Missing member from a PDS or PDSE (013-18)",
+            ],
+            "operator_action": [
+                "Read the IEC141I code and DD name to find the exact dataset and member at fault",
+                "Compare the dataset's attributes with what the program expects",
+                "Fix the JCL or file, then rerun",
+            ],
+        },
+        "S913": {
+            "meaning": "Security violation: RACF denied access to a dataset or resource",
+            "common_causes": [
+                "The job's user ID or group ID does not have permission to access the dataset",
+                "A new dataset not yet covered by a profile",
+            ],
+            "operator_action": [
+                "Read ICH408I (user, dataset, access wanted vs allowed)",
+                "Request access from the security administrator if necessary",
+                "Never use another user's ID to get around it",
+            ],
+        },
+        "S878": {
+            "meaning": "Not enough virtual storage: the program attempted to allocate more storage than is available in the address space",
+            "common_causes": [
+                "REGION too small in the JCL for the program's requirements",
+                "Program needs more memory than usual (bigger input)",
+            ],
+            "operator_action": [
+                "Increase REGION= on the JOB/EXEC with approval and rerun",
+                "Escalate if it keeps growing (possible leak)",
+            ],
+        },
+        "U4038": {
+            "meaning": "Language Environment ended a COBOL program after a severe runtime error",
+            "common_causes": [
+                "An underlying program check that Language Environment intercepted, e.g. S0C7 (data), S0C4 (protection), S0C9/S0CB (divide by zero)",
+                "Often a data exception or protection exception (look at the CEE message for the underlying abend)",
+            ],
+            "operator_action": [
+                "Read the CEE message to find the real cause (e.g. CEE3207S = data exception, so handle it like S0C7)",
+                "Escalate to the application owner or developer for further investigation",
+            ],
+        },
+}
